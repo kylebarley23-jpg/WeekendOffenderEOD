@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekend Offender EOD Sheffield</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 12px; background: #0a0a0a; }
+
+  #wo-eod {
+    --bg: #0a0a0a;
+    --surface: #151517;
+    --surface-2: #1c1c1f;
+    --border: #2b2b2f;
+    --text: #f2f2ee;
+    --text-dim: #93939a;
+    --accent: #e2352f;
+    --amber: #f2b705;
+    --green: #3ea35e;
+    --mono: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+    --display: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --body: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    border-radius: 14px;
+    max-width: 760px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  #wo-eod .header { padding: 20px 22px 16px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #121213, var(--bg)); }
+  #wo-eod .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: var(--text); text-transform: uppercase; text-align: center; }
+  #wo-eod h1 { font-family: var(--display); font-weight: 700; font-size: 26px; letter-spacing: 0.5px; margin: 4px 0 14px; text-transform: uppercase; }
+  #wo-eod .tabs { display: flex; gap: 8px; }
+  #wo-eod .tab-btn { font-family: var(--display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; background: var(--surface); color: var(--text-dim); border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  #wo-eod .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #wo-eod .panel { padding: 20px 22px 24px; display: none; }
+  #wo-eod .panel.active { display: block; }
+
+  #wo-eod .store-toggle { display: flex; gap: 10px; margin-bottom: 18px; }
+  #wo-eod .store-btn { flex: 1; font-family: var(--display); font-size: 15px; letter-spacing: 1px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-dim); cursor: pointer; text-transform: uppercase; }
+  #wo-eod .store-btn.active.brg { background: var(--amber); color: #1a1a1a; border-color: var(--amber); }
+  #wo-eod .store-btn.active.shf { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #wo-eod .store-locked { flex: 1; font-family: var(--display); font-size: 15px; letter-spacing: 1px; padding: 12px; border-radius: 10px; border: 1px solid; text-transform: uppercase; text-align: center; margin-bottom: 18px; }
+  #wo-eod .store-locked.brg { background: var(--amber); color: #1a1a1a; border-color: var(--amber); }
+  #wo-eod .store-locked.shf { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #wo-eod label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 6px; font-weight: 600; }
+  #wo-eod .field { margin-bottom: 14px; }
+  #wo-eod input[type=text], #wo-eod input[type=number], #wo-eod input[type=date], #wo-eod textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 10px 12px; border-radius: 8px; font-family: var(--body); font-size: 14px;
+  }
+  #wo-eod textarea { resize: vertical; min-height: 62px; line-height: 1.5; }
+  #wo-eod .field .hint { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  #wo-eod .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #wo-eod .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  #wo-eod .section-label { font-family: var(--display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin: 20px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 7px; }
+  #wo-eod .section-label svg { flex-shrink: 0; }
+  #wo-eod .icon-hits { color: var(--amber); }
+  #wo-eod .icon-opps { color: var(--accent); }
+  #wo-eod .icon-fyi { color: #7fb0e0; }
+
+  #wo-eod .chips { display: flex; gap: 10px; margin: 4px 0 6px; }
+  #wo-eod .chip { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; }
+  #wo-eod .chip .val { font-family: var(--mono); font-size: 16px; font-weight: 700; }
+  #wo-eod .chip .lbl { font-size: 9px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+  #wo-eod .save-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 10px; font-family: var(--display); font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; margin-top: 18px; }
+  #wo-eod .save-btn:disabled { opacity: 0.5; cursor: default; }
+  #wo-eod .status { font-size: 12px; margin-top: 10px; color: var(--text-dim); min-height: 16px; }
+  #wo-eod .status.ok { color: var(--green); }
+  #wo-eod .status.err { color: var(--accent); }
+
+  #wo-eod .dash-section { margin-bottom: 26px; }
+  #wo-eod .dash-heading { font-family: var(--display); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  #wo-eod .copy-btn { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 8px; font-family: var(--body); font-size: 12px; font-weight: 600; cursor: pointer; }
+  #wo-eod .copy-btn:hover { border-color: var(--amber); }
+
+  /* MTD standalone */
+  #wo-eod .mtd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #wo-eod .mtd-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  #wo-eod .mtd-card .mtd-store { font-family: var(--display); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  #wo-eod .mtd-card.brg .mtd-store { color: var(--amber); }
+  #wo-eod .mtd-card.shf .mtd-store { color: var(--accent); }
+  #wo-eod .mtd-card .mtd-val { font-family: var(--mono); font-size: 26px; font-weight: 700; }
+
+  /* Today grouped block */
+  #wo-eod .today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #wo-eod .today-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  #wo-eod .today-store { font-family: var(--display); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  #wo-eod .today-card.brg .today-store { color: var(--amber); }
+  #wo-eod .today-card.shf .today-store { color: var(--accent); }
+  #wo-eod .pct-badge { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+  #wo-eod .pct-badge.hit { background: rgba(62,163,94,0.18); color: var(--green); }
+  #wo-eod .pct-badge.close { background: rgba(242,183,5,0.18); color: var(--amber); }
+  #wo-eod .pct-badge.miss { background: rgba(226,53,47,0.18); color: var(--accent); }
+  #wo-eod .today-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-family: var(--mono); font-size: 12px; margin-bottom: 10px; }
+  #wo-eod .today-kpis .k { color: var(--text-dim); }
+  #wo-eod .today-kpis .v { text-align: right; font-weight: 700; }
+  #wo-eod .note-block { margin-top: 8px; }
+  #wo-eod .note-title { display: flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 3px; }
+  #wo-eod .note-title svg { flex-shrink: 0; }
+  #wo-eod .note-block ul { margin: 0 0 8px; padding-left: 16px; font-size: 12px; line-height: 1.45; }
+  #wo-eod .score-empty { color: var(--text-dim); font-size: 12px; font-style: italic; }
+  #wo-eod .del-btn { background: none; border: none; color: var(--text-dim); font-size: 11px; cursor: pointer; margin-top: 6px; text-decoration: underline; padding: 0; }
+  #wo-eod .del-btn:hover { color: var(--accent); }
+
+  /* Trend */
+  #wo-eod .trend-toggle { display: flex; gap: 6px; }
+  #wo-eod .trend-toggle-btn { font-family: var(--display); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; background: var(--surface-2); color: var(--text-dim); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+  #wo-eod .trend-toggle-btn.active { background: var(--amber); color: #1a1a1a; border-color: var(--amber); }
+  #wo-eod .trend-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  #wo-eod .trend-legend { display: flex; flex-wrap: wrap; row-gap: 8px; gap: 16px; margin-bottom: 10px; font-family: var(--mono); font-size: 11px; color: var(--text-dim); align-items: center; }
+  #wo-eod .trend-legend span { display: flex; align-items: center; gap: 6px; }
+  #wo-eod .trend-legend .sw { width: 9px; height: 9px; border-radius: 2px; }
+  #wo-eod .trend-canvas-wrap { position: relative; width: 100%; height: 220px; }
+
+  /* History */
+  #wo-eod .history-toggle { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); padding: 10px; border-radius: 8px; width: 100%; text-align: center; font-family: var(--body); font-size: 12px; font-weight: 600; cursor: pointer; }
+  #wo-eod .history-list { display: none; margin-top: 10px; }
+  #wo-eod .history-list.open { display: block; }
+  #wo-eod .history-row { display: grid; grid-template-columns: 100px 1fr 1fr; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 11px; align-items: center; }
+  #wo-eod .history-row .hdate { color: var(--text-dim); }
+  #wo-eod .history-row .hstore { display: flex; justify-content: space-between; }
+  #wo-eod .history-row .hstore .amt { font-weight: 700; }
+
+  #wo-eod .empty-state { text-align: center; padding: 40px 20px; color: var(--text-dim); }
+  #wo-eod .empty-state .big { font-family: var(--display); font-size: 16px; color: var(--text); margin-bottom: 6px; text-transform: uppercase; }
+
+  @media (max-width: 480px) {
+    #wo-eod .grid2, #wo-eod .grid3, #wo-eod .mtd-grid, #wo-eod .today-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="wo-eod">
+  <div class="header">
+    <div class="eyebrow">Weekend Offender &middot; Sheffield</div>
+    <h1>EOD Dashboard</h1>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="submit">Submit</button>
+      <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+    </div>
+  </div>
+
+  <div class="panel active" id="panel-submit">
+    <div class="store-locked shf">Sheffield</div>
+
+    <div class="field">
+      <label>Date</label>
+      <input type="date" id="f-date" autocomplete="off">
+    </div>
+
+    <div class="grid2">
+      <div class="field"><label>Target &#163;</label><input type="number" id="f-target" step="0.01" placeholder="0.00" autocomplete="off"></div>
+      <div class="field"><label>Today &#163;</label><input type="number" id="f-today" step="0.01" placeholder="0.00" autocomplete="off"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Transactions</label><input type="number" id="f-transactions" step="1" placeholder="0" autocomplete="off"></div>
+      <div class="field"><label>Units sold</label><input type="number" id="f-units" step="1" placeholder="0" autocomplete="off"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>WTD &#163;</label><input type="number" id="f-wtd" step="0.01" placeholder="0.00" autocomplete="off"></div>
+      <div class="field"><label>MTD &#163;</label><input type="number" id="f-mtd" step="0.01" placeholder="0.00" autocomplete="off"></div>
+    </div>
+
+    <div class="chips">
+      <div class="chip"><div class="val" id="chip-atv">&#163;0</div><div class="lbl">ATV</div></div>
+      <div class="chip"><div class="val" id="chip-upt">0.0</div><div class="lbl">UPT</div></div>
+      <div class="chip"><div class="val" id="chip-pct">0%</div><div class="lbl">Vs Target</div></div>
+    </div>
+
+    <div class="section-label hits"><svg class="icon-hits" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Hits</div>
+    <div class="field">
+      <textarea id="f-hits" placeholder="One per line, e.g. Sold our first Fitzpatrick Ero" autocomplete="off"></textarea>
+      <div class="hint">One point per line</div>
+    </div>
+
+    <div class="section-label opps"><svg class="icon-opps" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Opportunities</div>
+    <div class="field">
+      <textarea id="f-opps" placeholder="One per line" autocomplete="off"></textarea>
+      <div class="hint">One point per line</div>
+    </div>
+
+    <div class="section-label fyi"><svg class="icon-fyi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>FYI</div>
+    <div class="field">
+      <textarea id="f-fyi" placeholder="One per line" autocomplete="off"></textarea>
+      <div class="hint">One point per line</div>
+    </div>
+
+    <div class="field">
+      <label>Submitted by</label>
+      <input type="text" id="f-by" placeholder="Name" autocomplete="off">
+    </div>
+
+    <button class="save-btn" id="btn-save">Save today's report</button>
+    <div class="status" id="save-status"></div>
+  </div>
+
+  <div class="panel" id="panel-dashboard">
+    <div id="dash-content"><div class="empty-state">Loading...</div></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const API_URL = 'https://script.google.com/macros/s/AKfycby0mlP40BgYdNXIijp5AMKbf31A2c1mFL-zUHZ9erSGUIkrA-hq0-lAWzByzxGJ7BTg0w/exec';
+  let entries = [];
+  let loaded = false;
+  let historyOpen = false;
+  let granularity = 'day';
+  let trendKpi = 'takings';
+
+  const POUND = String.fromCharCode(163);
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+  document.getElementById('f-date').value = todayStr();
+
+  const fmtMoney = (n) => POUND + (Number(n) || 0).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const fmtMoney2 = (n) => POUND + (Number(n) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const linesToArr = (str) => str.split('\n').map(s => s.trim()).filter(Boolean);
+
+  const ICONS = {
+    hits: '<svg class="icon-hits" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+    opps: '<svg class="icon-opps" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    fyi: '<svg class="icon-fyi" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'
+  };
+
+  const EMOJI_HITS = String.fromCodePoint(0x1F680);
+  const EMOJI_OPPS = String.fromCodePoint(0x1F3AF);
+  const EMOJI_FYI = String.fromCodePoint(0x1F4C8);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'dashboard') renderDashboard();
+    });
+  });
+
+  let currentStore = 'SHF';
+  function clearFields() {
+    ['f-target', 'f-today', 'f-wtd', 'f-mtd', 'f-transactions', 'f-units', 'f-hits', 'f-opps', 'f-fyi', 'f-by'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    updateChips();
+    document.getElementById('save-status').textContent = '';
+  }
+  async function loadFormForDate() {
+    const date = document.getElementById('f-date').value;
+    const statusEl = document.getElementById('save-status');
+    statusEl.textContent = 'Checking for an existing entry...';
+    statusEl.className = 'status';
+    await loadEntries();
+    const existing = entries.find(e => e.store === currentStore && e.date === date);
+    if (existing) {
+      document.getElementById('f-target').value = existing.target || '';
+      document.getElementById('f-today').value = existing.today || '';
+      document.getElementById('f-wtd').value = existing.wtd || '';
+      document.getElementById('f-mtd').value = existing.mtd || '';
+      document.getElementById('f-transactions').value = existing.transactions || '';
+      document.getElementById('f-units').value = existing.units || '';
+      document.getElementById('f-hits').value = (existing.hits || []).join('\n');
+      document.getElementById('f-opps').value = (existing.opps || []).join('\n');
+      document.getElementById('f-fyi').value = (existing.fyi || []).join('\n');
+      document.getElementById('f-by').value = existing.submittedBy || '';
+      updateChips();
+      statusEl.textContent = 'Loaded the existing entry for ' + date + ', editing it now.';
+      statusEl.className = 'status ok';
+    } else {
+      clearFields();
+    }
+  }
+  document.getElementById('f-date').addEventListener('change', loadFormForDate);
+
+  function updateChips() {
+    const target = parseFloat(document.getElementById('f-target').value) || 0;
+    const today = parseFloat(document.getElementById('f-today').value) || 0;
+    const transactions = parseFloat(document.getElementById('f-transactions').value) || 0;
+    const units = parseFloat(document.getElementById('f-units').value) || 0;
+    const atv = transactions > 0 ? today / transactions : 0;
+    const upt = transactions > 0 ? units / transactions : 0;
+    const pct = target > 0 ? ((today - target) / target) * 100 : 0;
+    document.getElementById('chip-atv').textContent = fmtMoney2(atv);
+    document.getElementById('chip-upt').textContent = upt.toFixed(1);
+    document.getElementById('chip-pct').textContent = (pct >= 0 ? '+' : '') + pct.toFixed(0) + '%';
+  }
+  ['f-target', 'f-today', 'f-transactions', 'f-units'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateChips);
+  });
+
+  function safeParseArr(v) {
+    try { return JSON.parse(v) || []; } catch (e) { return []; }
+  }
+
+  const isConnected = () => API_URL.indexOf('PASTE_YOUR') === -1;
+
+  async function loadEntries() {
+    if (!isConnected()) { entries = []; loaded = true; return; }
+    try {
+      const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      const rows = await res.json();
+      entries = rows.map(r => ({
+        store: r.store, date: String(r.date).slice(0, 10),
+        target: Number(r.target) || 0, today: Number(r.today) || 0,
+        wtd: Number(r.wtd) || 0, mtd: Number(r.mtd) || 0,
+        transactions: Number(r.transactions) || 0, units: Number(r.units) || 0, traffic: Number(r.traffic) || 0,
+        hits: safeParseArr(r.hits), opps: safeParseArr(r.opps), fyi: safeParseArr(r.fyi),
+        submittedBy: r.submittedBy || '', submittedAt: r.submittedAt || ''
+      }));
+    } catch (e) {
+      entries = [];
+    }
+    loaded = true;
+  }
+
+  async function submitEntry(entry) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(entry)
+    });
+    const result = await res.json();
+    if (!result || !result.ok) throw new Error('Save failed');
+  }
+
+  async function deleteEntry(store, date) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', store: store, date: date })
+    });
+    const result = await res.json();
+    if (!result || !result.ok) throw new Error('Delete failed');
+  }
+
+  document.getElementById('btn-save').addEventListener('click', async () => {
+    const statusEl = document.getElementById('save-status');
+    const btn = document.getElementById('btn-save');
+    const date = document.getElementById('f-date').value;
+    if (!date) { statusEl.textContent = 'Pick a date first.'; statusEl.className = 'status err'; return; }
+
+    const entry = {
+      store: currentStore,
+      date: date,
+      target: parseFloat(document.getElementById('f-target').value) || 0,
+      today: parseFloat(document.getElementById('f-today').value) || 0,
+      wtd: parseFloat(document.getElementById('f-wtd').value) || 0,
+      mtd: parseFloat(document.getElementById('f-mtd').value) || 0,
+      transactions: parseFloat(document.getElementById('f-transactions').value) || 0,
+      units: parseFloat(document.getElementById('f-units').value) || 0,
+      hits: linesToArr(document.getElementById('f-hits').value),
+      opps: linesToArr(document.getElementById('f-opps').value),
+      fyi: linesToArr(document.getElementById('f-fyi').value),
+      submittedBy: document.getElementById('f-by').value.trim(),
+      submittedAt: new Date().toISOString()
+    };
+
+    btn.disabled = true;
+
+    if (!isConnected()) {
+      statusEl.textContent = 'Not connected yet, ask Kyle to finish setup.';
+      statusEl.className = 'status err';
+      btn.disabled = false;
+      return;
+    }
+
+    statusEl.textContent = 'Saving...';
+    statusEl.className = 'status';
+
+    try {
+      await submitEntry(entry);
+      loaded = false;
+      statusEl.textContent = 'Saved. ' + entry.store + ' for ' + entry.date + ' is on the board.';
+      statusEl.className = 'status ok';
+    } catch (e) {
+      statusEl.textContent = 'Save failed, check connection and try again.';
+      statusEl.className = 'status err';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function groupByDate(list) {
+    const byDate = {};
+    list.forEach(e => {
+      if (!byDate[e.date]) byDate[e.date] = {};
+      byDate[e.date][e.store] = e;
+    });
+    return Object.keys(byDate).sort().reverse().map(d => ({ date: d, BRG: byDate[d].BRG, SHF: byDate[d].SHF }));
+  }
+
+  function pctBadge(e) {
+    if (!e || !e.target) return '';
+    const pct = ((e.today - e.target) / e.target) * 100;
+    let cls = 'miss';
+    if (pct >= 0) cls = 'hit'; else if (pct >= -15) cls = 'close';
+    return '<span class="pct-badge ' + cls + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(0) + '% vs target</span>';
+  }
+
+  function noteList(title, key, arr) {
+    if (!arr || arr.length === 0) return '';
+    let html = '<div class="note-block"><div class="note-title">' + ICONS[key] + title + '</div><ul>';
+    arr.forEach(item => { html += '<li>' + escapeHtml(item) + '</li>'; });
+    html += '</ul></div>';
+    return html;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function formatDateLabel(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatShortDate(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  // MTD section: latest MTD figure on record per store
+  function renderMtd(grouped) {
+    let brgMtd = 0, shfMtd = 0;
+    for (const g of grouped) {
+      if (!brgMtd && g.BRG) brgMtd = g.BRG.mtd;
+      if (!shfMtd && g.SHF) shfMtd = g.SHF.mtd;
+      if (brgMtd && shfMtd) break;
+    }
+    return '<div class="dash-section"><div class="dash-heading">Month to date</div>'
+      + '<div class="mtd-grid">'
+      + '<div class="mtd-card brg"><div class="mtd-store">Bridgend</div><div class="mtd-val">' + fmtMoney2(brgMtd) + '</div></div>'
+      + '<div class="mtd-card shf"><div class="mtd-store">Sheffield</div><div class="mtd-val">' + fmtMoney2(shfMtd) + '</div></div>'
+      + '</div></div>';
+  }
+
+  // Today section: grouped KPI + notes block per store, for the latest date
+  function todayCardHtml(e, storeClass, storeLabel) {
+    if (!e) {
+      return '<div class="today-card ' + storeClass + '">'
+        + '<div class="today-store">' + storeLabel + '</div>'
+        + '<div class="score-empty">Not submitted</div>'
+        + '</div>';
+    }
+    const atv = e.transactions > 0 ? e.today / e.transactions : 0;
+    const upt = e.transactions > 0 ? e.units / e.transactions : 0;
+    const conv = e.traffic > 0 ? (e.transactions / e.traffic) * 100 : 0;
+    let kpiRows = '<div class="k">Target</div><div class="v">' + fmtMoney(e.target) + '</div>'
+      + '<div class="k">Today</div><div class="v">' + fmtMoney2(e.today) + '</div>'
+      + '<div class="k">WTD</div><div class="v">' + fmtMoney(e.wtd) + '</div>'
+      + '<div class="k">ATV</div><div class="v">' + fmtMoney2(atv) + '</div>'
+      + '<div class="k">UPT</div><div class="v">' + upt.toFixed(1) + '</div>';
+    if (storeClass === 'brg') {
+      kpiRows += '<div class="k">Traffic</div><div class="v">' + (e.traffic || 0) + '</div>'
+        + '<div class="k">Conversion</div><div class="v">' + conv.toFixed(1) + '%</div>';
+    }
+    let html = '<div class="today-card ' + storeClass + '">'
+      + '<div class="today-store">' + storeLabel + pctBadge(e) + '</div>'
+      + '<div class="today-kpis">' + kpiRows
+      + '</div>'
+      + noteList('Hits', 'hits', e.hits)
+      + noteList('Opportunities', 'opps', e.opps)
+      + noteList('FYI', 'fyi', e.fyi)
+      + '<button class="del-btn" data-store="' + e.store + '" data-date="' + e.date + '">Remove entry</button>'
+      + '</div>';
+    return html;
+  }
+
+  function renderToday(latest) {
+    return '<div class="dash-section"><div class="dash-heading">'
+      + '<span>Today &middot; ' + formatDateLabel(latest.date) + '</span>'
+      + '<button class="copy-btn" id="btn-copy">Copy update</button>'
+      + '</div>'
+      + '<div class="today-grid">'
+      + todayCardHtml(latest.BRG, 'brg', 'Bridgend')
+      + todayCardHtml(latest.SHF, 'shf', 'Sheffield')
+      + '</div></div>';
+  }
+
+  function mondayOf(dateStr) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const day = d.getDay();
+    const diff = (day === 0 ? -6 : 1 - day);
+    d.setDate(d.getDate() + diff);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function bucketFor(dateStr, gran) {
+    const d = new Date(dateStr + 'T00:00:00');
+    if (gran === 'day') {
+      return { key: dateStr, label: formatShortDate(dateStr), sortKey: dateStr };
+    }
+    if (gran === 'week') {
+      const wk = mondayOf(dateStr);
+      return { key: wk, label: 'W/C ' + formatShortDate(wk), sortKey: wk };
+    }
+    if (gran === 'month') {
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      const label = d.toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+      return { key: key, label: label, sortKey: key };
+    }
+    const y = d.getFullYear(), m = d.getMonth() + 1;
+    const startYear = m >= 7 ? y : y - 1;
+    const key = startYear + '-' + (startYear + 1);
+    const label = String(startYear).slice(2) + '/' + String(startYear + 1).slice(2);
+    return { key: key, label: label, sortKey: startYear };
+  }
+
+  const LIMITS = { day: 30, week: 12, month: 12, year: 8 };
+  const KPIS = {
+    takings: { label: 'Takings', short: 'Takings' },
+    atv: { label: 'ATV', short: 'ATV' },
+    upt: { label: 'UPT', short: 'UPT' }
+  };
+
+  function aggregateStoreTotals(storeKey, gran) {
+    const buckets = {};
+    entries.filter(e => e.store === storeKey).forEach(e => {
+      const b = bucketFor(e.date, gran);
+      if (!buckets[b.key]) buckets[b.key] = { label: b.label, sortKey: b.sortKey, takings: 0, transactions: 0, units: 0 };
+      buckets[b.key].takings += e.today;
+      buckets[b.key].transactions += e.transactions;
+      buckets[b.key].units += e.units;
+    });
+    return buckets;
+  }
+
+  function metricValue(bucket, kpi) {
+    if (!bucket) return null;
+    if (kpi === 'takings') return Math.round(bucket.takings * 100) / 100;
+    if (kpi === 'atv') return bucket.transactions > 0 ? Math.round((bucket.takings / bucket.transactions) * 100) / 100 : null;
+    if (kpi === 'upt') return bucket.transactions > 0 ? Math.round((bucket.units / bucket.transactions) * 10) / 10 : null;
+    return null;
+  }
+
+  function renderTrend() {
+    const brgBuckets = aggregateStoreTotals('BRG', granularity);
+    const shfBuckets = aggregateStoreTotals('SHF', granularity);
+    const allKeys = Array.from(new Set([...Object.keys(brgBuckets), ...Object.keys(shfBuckets)]));
+    allKeys.sort((a, b) => {
+      const sa = (brgBuckets[a] || shfBuckets[a]).sortKey;
+      const sb = (brgBuckets[b] || shfBuckets[b]).sortKey;
+      return sa > sb ? 1 : sa < sb ? -1 : 0;
+    });
+    const limit = LIMITS[granularity];
+    const keys = allKeys.slice(-limit);
+    const labels = keys.map(k => (brgBuckets[k] || shfBuckets[k]).label);
+    const brgData = keys.map(k => metricValue(brgBuckets[k], trendKpi));
+    const shfData = keys.map(k => metricValue(shfBuckets[k], trendKpi));
+
+    const gtabs = ['day', 'week', 'month', 'year'].map(g =>
+      '<button class="trend-toggle-btn' + (g === granularity ? ' active' : '') + '" data-gran="' + g + '">' + g + '</button>'
+    ).join('');
+
+    const ktabs = Object.keys(KPIS).map(k =>
+      '<button class="trend-toggle-btn' + (k === trendKpi ? ' active' : '') + '" data-kpi="' + k + '">' + KPIS[k].short + '</button>'
+    ).join('');
+
+    let html = '<div class="dash-section"><div class="dash-heading">'
+      + '<span>Trend</span>'
+      + '<div class="trend-toggle">' + gtabs + '</div>'
+      + '</div>'
+      + '<div class="trend-card">'
+      + '<div class="trend-legend"><span><span class="sw" style="background:#f2b705"></span>Bridgend</span><span><span class="sw" style="background:#e2352f"></span>Sheffield</span>'
+      + '<div class="trend-toggle" style="margin-left:auto">' + ktabs + '</div></div>'
+      + '<div class="trend-canvas-wrap" id="trend-canvas-wrap" role="img" aria-label="' + KPIS[trendKpi].label + ' trend by ' + granularity + ' for Bridgend and Sheffield"></div>'
+      + '</div></div>';
+
+    return { html: html, labels: labels, brgData: brgData, shfData: shfData };
+  }
+
+  function drawTrendChart(labels, brgData, shfData) {
+    const wrap = document.getElementById('trend-canvas-wrap');
+    if (!wrap) return;
+    if (labels.length === 0) { wrap.innerHTML = ''; return; }
+
+    const isMoney = trendKpi === 'takings' || trendKpi === 'atv';
+    const yFmt = isMoney ? fmtMoney : (v) => (Math.round(v * 10) / 10).toFixed(1);
+    const yFmt2 = isMoney ? fmtMoney2 : (v) => (Math.round(v * 10) / 10).toFixed(1);
+
+    const W = 600, H = 220, padL = 46, padR = 10, padT = 12, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const n = labels.length;
+    const allVals = brgData.concat(shfData).filter(v => v !== null && v !== undefined);
+    const maxV = Math.max.apply(null, allVals.concat([1]));
+    const niceMax = maxV * 1.15;
+    const xStep = n > 1 ? plotW / (n - 1) : 0;
+    const xPos = (i) => padL + (n > 1 ? i * xStep : plotW / 2);
+    const yPos = (v) => padT + plotH - (v / niceMax) * plotH;
+
+    function pathFor(data) {
+      let d = '', started = false;
+      data.forEach((v, i) => {
+        if (v === null || v === undefined) { started = false; return; }
+        const x = xPos(i), y = yPos(v);
+        d += (started ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+        started = true;
+      });
+      return d.trim();
+    }
+
+    function pointsFor(data, color) {
+      let s = '';
+      data.forEach((v, i) => {
+        if (v === null || v === undefined) return;
+        const x = xPos(i), y = yPos(v);
+        s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3" fill="' + color + '"><title>' + escapeHtml(labels[i]) + ': ' + yFmt2(v) + '</title></circle>';
+      });
+      return s;
+    }
+
+    let gridSvg = '';
+    const gridCount = 4;
+    for (let g = 0; g <= gridCount; g++) {
+      const v = (niceMax / gridCount) * g;
+      const y = yPos(v);
+      gridSvg += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>';
+      gridSvg += '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#93939a" font-family="monospace">' + yFmt(v) + '</text>';
+    }
+
+    let xLabelSvg = '';
+    const labelEvery = Math.max(1, Math.ceil(n / 8));
+    labels.forEach((lab, i) => {
+      if (i % labelEvery !== 0 && i !== n - 1) return;
+      const x = xPos(i);
+      xLabelSvg += '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="#93939a" font-family="monospace">' + escapeHtml(String(lab)) + '</text>';
+    });
+
+    const svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:220px;display:block">'
+      + gridSvg
+      + '<path d="' + pathFor(brgData) + '" fill="none" stroke="#f2b705" stroke-width="2"/>'
+      + '<path d="' + pathFor(shfData) + '" fill="none" stroke="#e2352f" stroke-width="2" stroke-dasharray="5,3"/>'
+      + pointsFor(brgData, '#f2b705')
+      + pointsFor(shfData, '#e2352f')
+      + xLabelSvg
+      + '</svg>';
+
+    wrap.innerHTML = svg;
+  }
+
+  // History: everything beyond the last 7 days, collapsed
+  function renderHistory(grouped) {
+    const older = grouped.slice(7);
+    if (older.length === 0) return '';
+    let rows = '';
+    older.forEach(g => {
+      rows += '<div class="history-row">'
+        + '<div class="hdate">' + formatShortDate(g.date) + '</div>'
+        + '<div class="hstore"><span>BRG</span><span class="amt">' + (g.BRG ? fmtMoney2(g.BRG.today) : '&mdash;') + '</span></div>'
+        + '<div class="hstore"><span>SHF</span><span class="amt">' + (g.SHF ? fmtMoney2(g.SHF.today) : '&mdash;') + '</span></div>'
+        + '</div>';
+    });
+    return '<div class="dash-section">'
+      + '<button class="history-toggle" id="btn-history">' + (historyOpen ? 'Hide' : 'Show') + ' earlier days (' + older.length + ')</button>'
+      + '<div class="history-list' + (historyOpen ? ' open' : '') + '" id="history-list">' + rows + '</div>'
+      + '</div>';
+  }
+
+  function storeReportText(label, e) {
+    if (!e) return label.toUpperCase() + '\nNot submitted\n';
+    const atv = e.transactions > 0 ? e.today / e.transactions : 0;
+    const upt = e.transactions > 0 ? e.units / e.transactions : 0;
+    let t = label.toUpperCase() + '\n';
+    t += 'TARGET: ' + fmtMoney(e.target) + '\n';
+    t += 'TODAY: ' + fmtMoney2(e.today) + '\n';
+    t += 'WTD: ' + fmtMoney2(e.wtd) + '\n';
+    t += 'MTD: ' + fmtMoney2(e.mtd) + '\n';
+    t += 'ATV: ' + fmtMoney2(atv) + '\n';
+    t += 'UPT: ' + upt.toFixed(1) + '\n\n';
+    if (e.hits && e.hits.length) { t += 'Hits ' + EMOJI_HITS + ':\n'; e.hits.forEach(x => t += '* ' + x + '\n'); t += '\n'; }
+    if (e.opps && e.opps.length) { t += 'Opportunities ' + EMOJI_OPPS + ':\n'; e.opps.forEach(x => t += '* ' + x + '\n'); t += '\n'; }
+    if (e.fyi && e.fyi.length) { t += 'FYI ' + EMOJI_FYI + ':\n'; e.fyi.forEach(x => t += '* ' + x + '\n'); t += '\n'; }
+    return t;
+  }
+
+  async function renderDashboard() {
+    const wrap = document.getElementById('dash-content');
+    wrap.innerHTML = '<div class="empty-state">Loading...</div>';
+
+    if (!isConnected()) {
+      wrap.innerHTML = '<div class="empty-state"><div class="big">Not connected yet</div>This dashboard needs setup finished before it can show anything.</div>';
+      return;
+    }
+
+    if (!loaded) await loadEntries();
+
+    if (entries.length === 0) {
+      wrap.innerHTML = '<div class="empty-state"><div class="big">No entries yet</div>Submit today\'s report from either store to get the board started.</div>';
+      return;
+    }
+
+    const grouped = groupByDate(entries);
+    const latest = grouped[0];
+    const trend = renderTrend();
+
+    wrap.innerHTML = renderMtd(grouped) + renderToday(latest) + trend.html + renderHistory(grouped);
+
+    drawTrendChart(trend.labels, trend.brgData, trend.shfData);
+
+    wrap.querySelectorAll('.trend-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.gran) granularity = btn.dataset.gran;
+        if (btn.dataset.kpi) trendKpi = btn.dataset.kpi;
+        renderDashboard();
+      });
+    });
+
+    wrap.querySelectorAll('.del-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const store = btn.dataset.store, date = btn.dataset.date;
+        await deleteEntry(store, date);
+        loaded = false;
+        renderDashboard();
+      });
+    });
+
+    const historyBtn = document.getElementById('btn-history');
+    if (historyBtn) {
+      historyBtn.addEventListener('click', () => {
+        historyOpen = !historyOpen;
+        renderDashboard();
+      });
+    }
+
+    const copyBtn = document.getElementById('btn-copy');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        let text = latest.date + '\n\n';
+        text += storeReportText('Bridgend', latest.BRG) + '\n';
+        text += storeReportText('Sheffield', latest.SHF);
+        try {
+          await navigator.clipboard.writeText(text);
+          const original = copyBtn.textContent;
+          copyBtn.textContent = 'Copied';
+          setTimeout(() => { copyBtn.textContent = original; }, 1500);
+        } catch (e) {
+          alert(text);
+        }
+      });
+    }
+  }
+
+  loadEntries();
+})();
+</script>
+
+</body>
+</html>
