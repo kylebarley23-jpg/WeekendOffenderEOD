@@ -211,7 +211,7 @@
 
 <script>
 (function() {
-  const API_URL = 'https://script.google.com/macros/s/AKfycby0mlP40BgYdNXIijp5AMKbf31A2c1mFL-zUHZ9erSGUIkrA-hq0-lAWzByzxGJ7BTg0w/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwsbEvokRbX3XLPWKouD5gmdeBl1DlCzZi7v2qJ0PLrOnwMC6ejB5Q3huXwWj2AarhA/exec';
   let entries = [];
   let loaded = false;
   let historyOpen = false;
@@ -342,15 +342,10 @@
     if (!result || !result.ok) throw new Error('Delete failed');
   }
 
-  document.getElementById('btn-save').addEventListener('click', async () => {
-    const statusEl = document.getElementById('save-status');
-    const btn = document.getElementById('btn-save');
-    const date = document.getElementById('f-date').value;
-    if (!date) { statusEl.textContent = 'Pick a date first.'; statusEl.className = 'status err'; return; }
-
-    const entry = {
+  function buildEntry() {
+    return {
       store: currentStore,
-      date: date,
+      date: document.getElementById('f-date').value,
       target: parseFloat(document.getElementById('f-target').value) || 0,
       today: parseFloat(document.getElementById('f-today').value) || 0,
       wtd: parseFloat(document.getElementById('f-wtd').value) || 0,
@@ -363,6 +358,41 @@
       submittedBy: document.getElementById('f-by').value.trim(),
       submittedAt: new Date().toISOString()
     };
+  }
+
+  let autosaveTimer = null;
+  function scheduleAutosave() {
+    const date = document.getElementById('f-date').value;
+    if (!date) return;
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(async () => {
+      const statusEl = document.getElementById('save-status');
+      try {
+        const draft = buildEntry();
+        draft.silent = true;
+        await submitEntry(draft);
+        loaded = false;
+        const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = 'Draft saved ' + t;
+        statusEl.className = 'status';
+      } catch (e) {
+        // fail quietly, the Save button is still there as a backup
+      }
+    }, 1500);
+  }
+  ['f-target', 'f-today', 'f-wtd', 'f-mtd', 'f-transactions', 'f-units', 'f-hits', 'f-opps', 'f-fyi', 'f-by'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', scheduleAutosave);
+  });
+
+  document.getElementById('btn-save').addEventListener('click', async () => {
+    const statusEl = document.getElementById('save-status');
+    const btn = document.getElementById('btn-save');
+    const date = document.getElementById('f-date').value;
+    if (!date) { statusEl.textContent = 'Pick a date first.'; statusEl.className = 'status err'; return; }
+
+    clearTimeout(autosaveTimer);
+    const entry = buildEntry();
 
     btn.disabled = true;
 
@@ -751,7 +781,7 @@
     }
   }
 
-  loadEntries();
+  loadFormForDate();
 })();
 </script>
 
